@@ -150,10 +150,6 @@ PRODUCT_PACKAGES += \
 
 $(call soong_config_set_bool,lineage_camera,legacy_jpeg_blob_fixup,true)
 
-# Configstore
-PRODUCT_PACKAGES += \
-    disable_configstore
-
 # Control groups and task profiles
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
