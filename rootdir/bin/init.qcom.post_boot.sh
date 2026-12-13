@@ -829,27 +829,27 @@ function configure_zram_parameters() {
         let zRamSizeMB=4096
     fi
 
-    if [ "$low_ram" == "true" ]; then
-        echo lz4 > /sys/block/zram0/comp_algorithm
-    fi
-
     if [ -f /sys/block/zram0/disksize ]; then
-        if [ -f /sys/block/zram0/use_dedup ]; then
-            echo 1 > /sys/block/zram0/use_dedup
-        fi
-        echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
+        curDiskSize=`cat /sys/block/zram0/disksize`
+        if [ "$curDiskSize" -eq 0 ] 2>/dev/null; then
+            echo lz4 > /sys/block/zram0/comp_algorithm
+            if [ -f /sys/block/zram0/use_dedup ]; then
+                echo 0 > /sys/block/zram0/use_dedup
+            fi
+            echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
 
-        # ZRAM may use more memory than it saves if SLAB_STORE_USER
-        # debug option is enabled.
-        if [ -e /sys/kernel/slab/zs_handle ]; then
-            echo 0 > /sys/kernel/slab/zs_handle/store_user
-        fi
-        if [ -e /sys/kernel/slab/zspage ]; then
-            echo 0 > /sys/kernel/slab/zspage/store_user
-        fi
+            # ZRAM may use more memory than it saves if SLAB_STORE_USER
+            # debug option is enabled.
+            if [ -e /sys/kernel/slab/zs_handle ]; then
+                echo 0 > /sys/kernel/slab/zs_handle/store_user
+            fi
+            if [ -e /sys/kernel/slab/zspage ]; then
+                echo 0 > /sys/kernel/slab/zspage/store_user
+            fi
 
-        mkswap /dev/block/zram0
-        swapon /dev/block/zram0 -p 32758
+            mkswap /dev/block/zram0
+            swapon /dev/block/zram0 -p 32758
+        fi
     fi
 }
 
@@ -1046,13 +1046,31 @@ else
     fi
 
     # Set allocstall_threshold to 0 for all targets.
-    # Set swappiness to 100 for all targets
     echo 0 > /sys/module/vmpressure/parameters/allocstall_threshold
-    echo 100 > /proc/sys/vm/swappiness
 
-    # Disable wsf for all targets beacause we are using efk.
-    # wsf Range : 1..1000 So set to bare minimum value 1.
-    echo 1 > /proc/sys/vm/watermark_scale_factor
+    # Disable swap readahead for ZRAM (random single-page faults).
+    echo 0 > /proc/sys/vm/page-cluster
+
+    # Tune swappiness and vfs_cache_pressure per RAM variant (4GB / 6GB / 8GB).
+    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
+    MemTotal=${MemTotalStr:16:8}
+    if [ "$MemTotal" -gt 6500000 ]; then
+        # 8GB variant: favor keeping active pages uncompressed in RAM
+        echo 60 > /proc/sys/vm/swappiness
+        echo 60 > /proc/sys/vm/vfs_cache_pressure
+    elif [ "$MemTotal" -gt 4500000 ]; then
+        # 6GB variant: balanced ZRAM usage
+        echo 80 > /proc/sys/vm/swappiness
+        echo 80 > /proc/sys/vm/vfs_cache_pressure
+    else
+        # 4GB variant: lean on fast lz4 ZRAM to avoid app reloads
+        echo 100 > /proc/sys/vm/swappiness
+        echo 100 > /proc/sys/vm/vfs_cache_pressure
+    fi
+
+    # Keep watermark_scale_factor at 10 (0.1%) to avoid direct-reclaim UI stalls
+    # without wasting RAM.
+    echo 10 > /proc/sys/vm/watermark_scale_factor
 
     configure_zram_parameters
 
