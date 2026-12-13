@@ -3086,6 +3086,13 @@ case "$target" in
             # enable LPM
             echo 0 > /sys/module/lpm_levels/parameters/sleep_disabled
 
+            # Wake Adreno 512 at 370MHz (SVS, pwrlevel 5) instead of 266MHz (pwrlevel 6)
+            # to eliminate initial frame drops on app open/close animations while still
+            # allowing idle downscaling to 160MHz / XO.
+            if [ -f /sys/class/kgsl/kgsl-3d0/default_pwrlevel ]; then
+                echo 5 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel
+            fi
+
             # Start cdsprpcd only for sdm660 and disable for sdm630
             start vendor.cdsprpcd
 
