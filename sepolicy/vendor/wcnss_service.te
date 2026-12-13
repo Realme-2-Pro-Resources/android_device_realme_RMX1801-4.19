@@ -1,0 +1,2 @@
+# Allow cnss-daemon to read Wi-Fi board calibration files from /mnt/vendor/persist on user builds
+allow wcnss_service mnt_vendor_file:file r_file_perms;
