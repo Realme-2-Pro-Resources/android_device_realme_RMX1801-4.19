@@ -854,25 +854,34 @@ function configure_zram_parameters() {
 }
 
 function configure_read_ahead_kb_values() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
+    # Set 128KB read-ahead across eMMC (4/6GB), UFS (8GB), and dm-* to avoid
+    # read amplification and I/O stalls on random Android workloads.
+    for queue in /sys/block/mmcblk0/queue /sys/block/sda/queue /sys/block/dm-*/queue; do
+        if [ -d "$queue" ]; then
+            echo 128 > "$queue/read_ahead_kb"
+            echo 0 > "$queue/iostats"
+            echo 0 > "$queue/add_random"
+        fi
+    done
 
-    dmpts=$(ls /sys/block/*/queue/read_ahead_kb | grep -e dm -e mmc)
+    for bdi in /sys/block/mmcblk0/bdi /sys/block/mmcblk0rpmb/bdi /sys/block/sda/bdi; do
+        if [ -d "$bdi" ]; then
+            echo 128 > "$bdi/read_ahead_kb"
+        fi
+    done
 
-    # Set 128 for <= 3GB &
-    # set 512 for >= 4GB targets.
-    if [ $MemTotal -le 3145728 ]; then
-        echo 128 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 128 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
-        for dm in $dmpts; do
-            echo 128 > $dm
-        done
-    else
-        echo 512 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 512 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
-        for dm in $dmpts; do
-            echo 512 > $dm
-        done
+    # Storage-specific I/O scheduler tuning:
+    # - UFS (8GB variant): mq-deadline for low-latency blk-mq dispatch
+    # - eMMC (4/6GB variants): cfq with slice_idle=0 and low_latency=1 for flash
+    if [ -f /sys/block/sda/queue/scheduler ]; then
+        echo mq-deadline > /sys/block/sda/queue/scheduler
+    fi
+    if [ -f /sys/block/mmcblk0/queue/scheduler ]; then
+        echo cfq > /sys/block/mmcblk0/queue/scheduler
+        if [ -d /sys/block/mmcblk0/queue/iosched ]; then
+            echo 0 > /sys/block/mmcblk0/queue/iosched/slice_idle
+            echo 1 > /sys/block/mmcblk0/queue/iosched/low_latency
+        fi
     fi
 }
 
