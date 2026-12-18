@@ -872,12 +872,13 @@ function configure_read_ahead_kb_values() {
 
     # Storage-specific I/O scheduler tuning:
     # - UFS (8GB variant): mq-deadline for low-latency blk-mq dispatch
-    # - eMMC (4/6GB variants): cfq with slice_idle=0 and low_latency=1 for flash
+    # - eMMC (4/6GB variants): bfq with low_latency=1 and slice_idle=0 for smooth
+    #   interactive reads under concurrent background writes
     if [ -f /sys/block/sda/queue/scheduler ]; then
         echo mq-deadline > /sys/block/sda/queue/scheduler
     fi
     if [ -f /sys/block/mmcblk0/queue/scheduler ]; then
-        echo cfq > /sys/block/mmcblk0/queue/scheduler
+        echo bfq > /sys/block/mmcblk0/queue/scheduler
         if [ -d /sys/block/mmcblk0/queue/iosched ]; then
             echo 0 > /sys/block/mmcblk0/queue/iosched/slice_idle
             echo 1 > /sys/block/mmcblk0/queue/iosched/low_latency
