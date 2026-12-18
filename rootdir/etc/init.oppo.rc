@@ -9,20 +9,6 @@ on boot
     mkdir /persist/media 0775 media media
 
     chmod 0755 /dev/cpuset
-    mkdir /dev/freezer
-    mount cgroup none /dev/freezer freezer
-    chown system system /dev/freezer
-    chmod 0755 /dev/freezer/
-
-    chown system system /dev/freezer/cgroup.procs
-    chmod 0666 /dev/freezer/cgroup.procs
-    chown system system /dev/freezer/tasks
-    chmod 0666 /dev/freezer/tasks
-
-    mkdir /dev/blkio
-    mount cgroup none /dev/blkio blkio
-    chown system system /dev/blkio
-    chmod 0755 /dev/blkio
 
     chown system system /dev/blkio/cgroup.procs
     chmod 0666 /dev/blkio/cgroup.procs
