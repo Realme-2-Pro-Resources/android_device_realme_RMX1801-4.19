@@ -27,7 +27,7 @@
         <value>633600</value>
         <value>902400</value>
         <value>1113600</value>
-        <value>1401000</value>
+        <value>1401600</value>
         <value>1536000</value>
         <value>1747200</value>
         <value>1843200</value>
@@ -46,16 +46,12 @@
         <value>1401600</value>
         <value>1747200</value>
         <value>1958400</value>
-        <value>2150400</value>
-        <value>2208000</value>
     </array>
     <array name="cpu.core_power.cluster1">
         <value>87</value>
         <value>116</value>
         <value>174</value>
         <value>221</value>
-        <value>271</value>
-        <value>316</value>
     </array>
     <item name="cpu.awake">7</item>
     <item name="cpu.idle">3.8</item>
