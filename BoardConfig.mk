@@ -49,15 +49,10 @@ TARGET_NO_BOOTLOADER := true
 # Kernel
 BOARD_KERNEL_CMDLINE := \
     androidboot.boot_devices=soc/c0c4000.sdhci,soc/1da4000.ufshc \
-    androidboot.console=ttyMSM0 \
     androidboot.hardware=qcom \
-    console=ttyMSM0,115200n8 \
-    earlycon=msm_serial_dm,0xc170000 \
     ehci-hcd.park=3 \
     loop.max_part=7 \
     lpm_levels.sleep_disabled=1 \
-    msm_rtb.filter=0x37 \
-    printk.devkmsg=on \
     service_locator.enable=1 \
     usbcore.autosuspend=7
 BOARD_KERNEL_BASE := 0x00000000
