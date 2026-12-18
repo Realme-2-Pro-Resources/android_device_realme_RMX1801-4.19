@@ -1,0 +1,8 @@
+# Allow Lineage libperfmgr PowerHAL to monitor display idle and tune GPU/devfreq/latency nodes
+allow hal_power_default device_latency:chr_file rw_file_perms;
+allow hal_power_default sysfs_graphics:dir r_dir_perms;
+allow hal_power_default sysfs_graphics:file r_file_perms;
+allow hal_power_default sysfs_kgsl:dir search;
+allow hal_power_default sysfs_kgsl:file rw_file_perms;
+allow hal_power_default sysfs_devfreq:dir r_dir_perms;
+allow hal_power_default sysfs_devfreq:file rw_file_perms;

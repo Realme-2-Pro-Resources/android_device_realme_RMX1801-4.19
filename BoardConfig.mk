@@ -185,6 +185,7 @@ PRODUCT_FULL_TREBLE_OVERRIDE := true
 
 # Sepolicy
 include device/lineage/sepolicy/libion/sepolicy.mk
+include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 include hardware/oppo/sepolicy/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += \

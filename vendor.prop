@@ -136,9 +136,6 @@ debug.stagefright.omx_default_rank=0
 # OEM Unlock reporting
 ro.oem_unlock_supported=1
 
-# Perf
-ro.vendor.extension_library=libqti-perfd-client.so
-
 # RCS
 persist.rcs.supported=1
 
